@@ -38,15 +38,15 @@ const DIFF_TYPE_LABELS: Record<DiffType, string> = {
 
 export class Scorer {
   #targetObjectPath: string;
-  #functionName: string;
+  #symbolName: string;
   #diffSettings: Record<string, string>;
 
   #scorer: MatchKitScorer | null = null;
   #target: Target | null = null;
 
-  constructor(targetObjectPath: string, functionName: string, diffSettings: Record<string, string> = {}) {
+  constructor(targetObjectPath: string, symbolName: string, diffSettings: Record<string, string> = {}) {
     this.#targetObjectPath = targetObjectPath;
-    this.#functionName = functionName;
+    this.#symbolName = symbolName;
     this.#diffSettings = diffSettings;
   }
 
@@ -131,7 +131,7 @@ export class Scorer {
     }
     const candidate = new Uint8Array(await fs.readFile(candidateObjPath));
     try {
-      return this.#scorer.inspect(this.#target, candidate, this.#functionName);
+      return this.#scorer.inspect(this.#target, candidate, this.#symbolName);
     } catch (error) {
       if (error instanceof SymbolNotFoundError) {
         return null;
