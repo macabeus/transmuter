@@ -149,7 +149,11 @@ export class MutationSearch {
     try {
       ensureLanguageRegistered(this.#language);
 
-      const scorer = new Scorer(this.#opts.targetObjectPath, this.#opts.functionName, this.#opts.diffSettings);
+      const scorer = new Scorer(
+        this.#opts.targetObjectPath,
+        this.#opts.symbolName ?? this.#opts.functionName,
+        this.#opts.diffSettings,
+      );
       compiler = new Compiler({
         command: this.#opts.compilerCommand,
         cwd: this.#opts.cwd,
@@ -366,6 +370,7 @@ export class MutationSearch {
         seed: this.#opts.seed ?? Math.floor(Math.random() * 0xffffffff),
         language: this.#language,
         functionName: this.#opts.functionName,
+        symbolName: this.#opts.symbolName ?? this.#opts.functionName,
         mutationDepth: this.#opts.mutationDepth ?? 1,
         sourcePrefix: this.#opts.sourcePrefix ?? '',
         focusRegions: this.#focusRegions,
@@ -473,7 +478,11 @@ export class MutationSearch {
       return null;
     }
 
-    const scorer = new Scorer(this.#opts.targetObjectPath, this.#opts.functionName, this.#opts.diffSettings);
+    const scorer = new Scorer(
+      this.#opts.targetObjectPath,
+      this.#opts.symbolName ?? this.#opts.functionName,
+      this.#opts.diffSettings,
+    );
     await scorer.init();
     await using objectFile = Compiler.objectFile(compileResult.objPath);
     const scoreResult = await scorer.scoreWithAssembly(objectFile.path);
@@ -551,7 +560,11 @@ export class MutationSearch {
     }
 
     try {
-      const scorer = new Scorer(this.#opts.targetObjectPath, this.#opts.functionName, this.#opts.diffSettings);
+      const scorer = new Scorer(
+        this.#opts.targetObjectPath,
+        this.#opts.symbolName ?? this.#opts.functionName,
+        this.#opts.diffSettings,
+      );
       await scorer.init();
       return await scorer.report(compileResult.objPath);
     } finally {

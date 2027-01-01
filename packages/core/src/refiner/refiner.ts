@@ -408,6 +408,7 @@ export class Refiner {
 
     const config: RefinementConfig = {
       functionName: this.#opts.functionName,
+      symbolName: this.#opts.symbolName,
       targetObjectPath: this.#opts.targetObjectPath,
       compilerCommand: this.#opts.compilerCommand,
       language: this.#opts.language ?? 'c',
@@ -421,7 +422,11 @@ export class Refiner {
     this.#store.setConfig(config);
 
     // 1. Sanity check — verify the source already matches
-    const scorer = new Scorer(this.#opts.targetObjectPath, this.#opts.functionName, this.#opts.diffSettings);
+    const scorer = new Scorer(
+      this.#opts.targetObjectPath,
+      this.#opts.symbolName ?? this.#opts.functionName,
+      this.#opts.diffSettings,
+    );
     await scorer.init();
 
     const compiler = new Compiler({
@@ -682,7 +687,11 @@ export class Refiner {
     }
 
     // Score the cleaned source
-    const scorer = new Scorer(this.#opts.targetObjectPath, this.#opts.functionName, this.#opts.diffSettings);
+    const scorer = new Scorer(
+      this.#opts.targetObjectPath,
+      this.#opts.symbolName ?? this.#opts.functionName,
+      this.#opts.diffSettings,
+    );
     await scorer.init();
 
     const compiler = new Compiler({
@@ -789,6 +798,7 @@ export class Refiner {
         source: cleanedSource,
         language: this.#opts.language,
         functionName: this.#opts.functionName,
+        symbolName: this.#opts.symbolName,
         targetObjectPath: this.#opts.targetObjectPath,
         compilerCommand: this.#opts.compilerCommand,
         cwd: this.#opts.cwd,
@@ -842,6 +852,7 @@ export class Refiner {
       // Set config on the sub-store after MutationSearch is configured
       subStore.setConfig({
         functionName: this.#opts.functionName,
+        symbolName: this.#opts.symbolName,
         targetObjectPath: this.#opts.targetObjectPath,
         compilerCommand: this.#opts.compilerCommand,
         language: this.#opts.language ?? 'c',
@@ -1043,6 +1054,7 @@ export class Refiner {
         source: cleanedBase,
         language: this.#opts.language,
         functionName: this.#opts.functionName,
+        symbolName: this.#opts.symbolName,
         targetObjectPath: this.#opts.targetObjectPath,
         compilerCommand: this.#opts.compilerCommand,
         cwd: this.#opts.cwd,
@@ -1104,7 +1116,11 @@ export class Refiner {
         return null;
       }
 
-      const scorer = new Scorer(this.#opts.targetObjectPath, this.#opts.functionName, this.#opts.diffSettings);
+      const scorer = new Scorer(
+        this.#opts.targetObjectPath,
+        this.#opts.symbolName ?? this.#opts.functionName,
+        this.#opts.diffSettings,
+      );
       await scorer.init();
       await using objectFile = Compiler.objectFile(result.objPath);
       const score = await scorer.score(objectFile.path);
